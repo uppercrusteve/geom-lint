@@ -1,4 +1,5 @@
 """规则集。每条规则都要能指到具体元素，说得出差多少像素。"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -16,8 +17,12 @@ class Issue:
     delta: float | None = None
 
     def as_dict(self):
-        d = {"rule": self.rule, "severity": self.severity,
-             "target": self.target, "message": self.message}
+        d = {
+            "rule": self.rule,
+            "severity": self.severity,
+            "target": self.target,
+            "message": self.message,
+        }
         if self.delta is not None:
             d["delta"] = round(self.delta, 2)
         return d
@@ -30,12 +35,21 @@ def _edge_issues(boxes, guides, axis):
         if axis not in (b.get("data-snap") or "").split():
             continue
         edges = [b.x, b.cx, b.right] if axis == "col" else [b.y, b.bottom]
-        dist, line = min((guides.nearest(axis, e)[0], guides.nearest(axis, e)[1]) for e in edges)
+        dist, line = min(
+            (guides.nearest(axis, e)[0], guides.nearest(axis, e)[1]) for e in edges
+        )
         if dist is None:
             continue
         if dist > guides.tolerance:
-            out.append(Issue(rule, "error", b.label(),
-                             f"{axis} 边缘离最近参考线 {dist:.1f}px（>{guides.tolerance}）", dist))
+            out.append(
+                Issue(
+                    rule,
+                    "error",
+                    b.label(),
+                    f"{axis} 边缘离最近参考线 {dist:.1f}px（>{guides.tolerance}）",
+                    dist,
+                )
+            )
     return out
 
 
@@ -54,8 +68,11 @@ def g103_baseline(boxes, guides):
             continue
         delta = abs(b.bottom - guides.baseline)
         if delta > guides.tolerance:
-            out.append(Issue("G103", "error", b.label(),
-                             f"文字底边离基线 {delta:.1f}px", delta))
+            out.append(
+                Issue(
+                    "G103", "error", b.label(), f"文字底边离基线 {delta:.1f}px", delta
+                )
+            )
     return out
 
 
@@ -74,8 +91,15 @@ def g104_rhythm(boxes, guides):
             off = gap % guides.unit if guides.unit else 0
             miss = min(off, guides.unit - off)
             if miss > guides.tolerance:
-                out.append(Issue("G104", "warn", cur.label(),
-                                 f"flow={flow} 间距 {gap}px 不是 {guides.unit} 的倍数", miss))
+                out.append(
+                    Issue(
+                        "G104",
+                        "warn",
+                        cur.label(),
+                        f"flow={flow} 间距 {gap}px 不是 {guides.unit} 的倍数",
+                        miss,
+                    )
+                )
     return out
 
 
@@ -96,8 +120,15 @@ def g105_gutter(boxes, guides):
             if dist is not None:
                 worst = max(worst, dist)
         if worst > guides.tolerance:
-            out.append(Issue("G105", "warn", b.label(),
-                             f"边缘离最近列 {worst:.0f}px，没落在栅格上", worst))
+            out.append(
+                Issue(
+                    "G105",
+                    "warn",
+                    b.label(),
+                    f"边缘离最近列 {worst:.0f}px，没落在栅格上",
+                    worst,
+                )
+            )
     return out
 
 
@@ -106,7 +137,7 @@ def g106_overlap(boxes, guides):
     for i, a in enumerate(boxes):
         if a.get("data-role") == "container":
             continue
-        for b in boxes[i + 1:]:
+        for b in boxes[i + 1 :]:
             if b.get("data-role") == "container":
                 continue
             if a.get("data-overlap") == "allow" or b.get("data-overlap") == "allow":
@@ -117,8 +148,15 @@ def g106_overlap(boxes, guides):
             w = min(a.right, b.right) - max(a.x, b.x)
             h = min(a.bottom, b.bottom) - max(a.y, b.y)
             if w > guides.tolerance and h > guides.tolerance:
-                out.append(Issue("G106", "error", f"{a.label()}×{b.label()}",
-                                 f"重叠 {w}×{h}px 且未声明 data-overlap/data-group", min(w, h)))
+                out.append(
+                    Issue(
+                        "G106",
+                        "error",
+                        f"{a.label()}×{b.label()}",
+                        f"重叠 {w}×{h}px 且未声明 data-overlap/data-group",
+                        min(w, h),
+                    )
+                )
     return out
 
 

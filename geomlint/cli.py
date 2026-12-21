@@ -1,4 +1,5 @@
 """命令行入口。"""
+
 from __future__ import annotations
 
 import argparse
@@ -24,7 +25,9 @@ def build_parser():
     p.add_argument("--rules", default="", help="逗号分隔，默认全开")
     p.add_argument("--json", action="store_true")
     p.add_argument("--fail-on", choices=("never", "error", "warn"), default="error")
-    p.add_argument("--print-guides", action="store_true", help="打印推导出的 guides.json 后退出")
+    p.add_argument(
+        "--print-guides", action="store_true", help="打印推导出的 guides.json 后退出"
+    )
     p.add_argument("--version", action="version", version=__version__)
     return p
 
@@ -35,14 +38,16 @@ def main(argv=None):
         if args.guides:
             guides = Guides.load(args.guides)
         else:
-            guides = Guides.derive(args.width, args.height, args.cols,
-                                   args.margin, args.gutter, args.unit)
+            guides = Guides.derive(
+                args.width, args.height, args.cols, args.margin, args.gutter, args.unit
+            )
     except GuideError as exc:
         print(f"guides: {exc}", file=sys.stderr)
         return 2
 
     if args.print_guides:
         import json
+
         print(json.dumps(guides.as_dict(), ensure_ascii=False, indent=2))
         return 0
 

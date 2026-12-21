@@ -3,6 +3,7 @@
 参考线必须在看元素之前就固定下来，否则规则会跟着元素走，
 「歪了」就永远判不出来。
 """
+
 from __future__ import annotations
 
 import json
@@ -16,11 +17,28 @@ class GuideError(ValueError):
 
 
 class Guides:
-    __slots__ = ("width", "height", "columns", "rows", "baseline", "unit",
-                 "tolerance", "gutters")
+    __slots__ = (
+        "width",
+        "height",
+        "columns",
+        "rows",
+        "baseline",
+        "unit",
+        "tolerance",
+        "gutters",
+    )
 
-    def __init__(self, width, height, columns, rows, baseline, unit,
-                 tolerance=DEFAULT_TOL, gutters=()):
+    def __init__(
+        self,
+        width,
+        height,
+        columns,
+        rows,
+        baseline,
+        unit,
+        tolerance=DEFAULT_TOL,
+        gutters=(),
+    ):
         self.width = width
         self.height = height
         self.columns = tuple(columns)
@@ -73,8 +91,9 @@ class Guides:
         return cls.from_dict(raw)
 
     @classmethod
-    def derive(cls, width, height, cols=12, margin=40, gutter=24, unit=8,
-               baseline=None):
+    def derive(
+        cls, width, height, cols=12, margin=40, gutter=24, unit=8, baseline=None
+    ):
         """从栅格参数推参考线，省得手写。"""
         width = _pos_int(width, "width")
         height = _pos_int(height, "height")
@@ -86,12 +105,21 @@ class Guides:
             raise GuideError("边距或 gutter 太大，栅格放不下")
         pitch = usable / cols
         columns = [round(margin + i * pitch) for i in range(cols + 1)]
-        gutters = [(round(columns[i + 1] - gutter / 2),
-                    round(columns[i + 1] + gutter / 2)) for i in range(cols)]
+        gutters = [
+            (round(columns[i + 1] - gutter / 2), round(columns[i + 1] + gutter / 2))
+            for i in range(cols)
+        ]
         rows = list(range(margin, height - margin + 1, unit))
-        return cls(width, height, columns, rows,
-                   baseline if baseline is not None else height - margin,
-                   unit, DEFAULT_TOL, gutters)
+        return cls(
+            width,
+            height,
+            columns,
+            rows,
+            baseline if baseline is not None else height - margin,
+            unit,
+            DEFAULT_TOL,
+            gutters,
+        )
 
     def nearest(self, axis, value):
         """返回 (距离, 参考线)；没有参考线时距离为 None。"""

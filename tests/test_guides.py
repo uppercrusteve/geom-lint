@@ -9,8 +9,13 @@ FIX = os.path.join(HERE, "..", "fixtures")
 
 
 def raw(**over):
-    base = {"canvas": {"w": 400, "h": 300}, "columns": [20, 200, 380], "rows": [20, 28],
-            "baseline": 280, "unit": 8}
+    base = {
+        "canvas": {"w": 400, "h": 300},
+        "columns": [20, 200, 380],
+        "rows": [20, 28],
+        "baseline": 280,
+        "unit": 8,
+    }
     base.update(over)
     return base
 

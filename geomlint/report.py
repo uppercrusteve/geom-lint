@@ -1,4 +1,5 @@
 """打分与输出。分数用于趋势，门限用于拦截，两者别混。"""
+
 from __future__ import annotations
 
 import json
@@ -35,11 +36,16 @@ def render_text(issues, stats):
     lines = []
     for i in issues:
         lines.append(f"{i.severity.upper():5s} {i.rule} {i.target}: {i.message}")
-    lines.append(f"-- {stats['checked']} 个盒子, 错误 {stats['errors']}, 警告 {stats['warns']}, "
-                 f"得分 {stats['score']} ({stats['grade']})")
+    lines.append(
+        f"-- {stats['checked']} 个盒子, 错误 {stats['errors']}, 警告 {stats['warns']}, "
+        f"得分 {stats['score']} ({stats['grade']})"
+    )
     return "\n".join(lines)
 
 
 def render_json(issues, stats):
-    return json.dumps({"stats": stats, "issues": [i.as_dict() for i in issues]},
-                      ensure_ascii=False, indent=2)
+    return json.dumps(
+        {"stats": stats, "issues": [i.as_dict() for i in issues]},
+        ensure_ascii=False,
+        indent=2,
+    )

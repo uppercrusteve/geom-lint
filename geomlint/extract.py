@@ -3,6 +3,7 @@
 显式标注是刻意的：生成出来的图本来就知道自己的坐标，
 让检查器去猜 CSS 盒模型只会把不确定性搬进判据里。
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -94,9 +95,14 @@ def _box_from(tag, attrs):
     if "data-box" in attrs:
         parts = [p.strip() for p in attrs["data-box"].split(",")]
         if len(parts) != 4:
-            raise ExtractError(f'data-box 要四段, 得到 {attrs["data-box"]!r}')
+            raise ExtractError(f"data-box 要四段, 得到 {attrs['data-box']!r}")
         x, y, w, h = (_num(p, "data-box") for p in parts)
-    elif tag in ("rect", "image", "foreignObject") and {"x", "y", "width", "height"} <= set(attrs):
+    elif tag in ("rect", "image", "foreignObject") and {
+        "x",
+        "y",
+        "width",
+        "height",
+    } <= set(attrs):
         x = _num(attrs["x"], "x")
         y = _num(attrs["y"], "y")
         w = _num(attrs["width"], "width")

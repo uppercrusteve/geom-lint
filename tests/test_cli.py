@@ -20,40 +20,77 @@ def call(argv):
 
 class CliTest(unittest.TestCase):
     def test_clean_exit_zero(self):
-        code, out, _ = call([os.path.join(FIX, "good.html"), "-g", os.path.join(FIX, "guides.json")])
+        code, out, _ = call(
+            [os.path.join(FIX, "good.html"), "-g", os.path.join(FIX, "guides.json")]
+        )
         self.assertEqual(code, 0)
         self.assertIn("得分 100 (A)", out)
 
     def test_errors_exit_one(self):
-        code, out, _ = call([os.path.join(FIX, "off.html"), "-g", os.path.join(FIX, "guides.json")])
+        code, out, _ = call(
+            [os.path.join(FIX, "off.html"), "-g", os.path.join(FIX, "guides.json")]
+        )
         self.assertEqual(code, 1)
         self.assertIn("G101", out)
 
     def test_fail_on_never(self):
-        code, _, _ = call([os.path.join(FIX, "off.html"), "-g", os.path.join(FIX, "guides.json"),
-                           "--fail-on", "never"])
+        code, _, _ = call(
+            [
+                os.path.join(FIX, "off.html"),
+                "-g",
+                os.path.join(FIX, "guides.json"),
+                "--fail-on",
+                "never",
+            ]
+        )
         self.assertEqual(code, 0)
 
     def test_fail_on_warn(self):
-        code, _, _ = call([os.path.join(FIX, "bleed.html"), "-g", os.path.join(FIX, "guides.json"),
-                           "--fail-on", "warn"])
+        code, _, _ = call(
+            [
+                os.path.join(FIX, "bleed.html"),
+                "-g",
+                os.path.join(FIX, "guides.json"),
+                "--fail-on",
+                "warn",
+            ]
+        )
         self.assertEqual(code, 1)
 
     def test_json_payload(self):
-        code, out, _ = call([os.path.join(FIX, "escape.html"), "-g", os.path.join(FIX, "guides.json"),
-                             "--json", "--fail-on", "never"])
+        code, out, _ = call(
+            [
+                os.path.join(FIX, "escape.html"),
+                "-g",
+                os.path.join(FIX, "guides.json"),
+                "--json",
+                "--fail-on",
+                "never",
+            ]
+        )
         data = json.loads(out)
         self.assertEqual(data["stats"]["errors"], 1)
         self.assertEqual(data["issues"][0]["rule"], "G107")
 
     def test_only_selected_rules(self):
-        code, out, _ = call([os.path.join(FIX, "off.html"), "-g", os.path.join(FIX, "guides.json"),
-                             "--rules", "escape", "--fail-on", "never"])
+        code, out, _ = call(
+            [
+                os.path.join(FIX, "off.html"),
+                "-g",
+                os.path.join(FIX, "guides.json"),
+                "--rules",
+                "escape",
+                "--fail-on",
+                "never",
+            ]
+        )
         self.assertEqual(code, 0)
         self.assertNotIn("G101", out)
 
     def test_missing_guides_file(self):
-        code, _, err = call([os.path.join(FIX, "good.html"), "-g", os.path.join(FIX, "nope.json")])
+        code, _, err = call(
+            [os.path.join(FIX, "good.html"), "-g", os.path.join(FIX, "nope.json")]
+        )
         self.assertEqual(code, 2)
         self.assertIn("guides", err)
 
@@ -68,8 +105,9 @@ class CliTest(unittest.TestCase):
         self.assertIn("print-guides", err)
 
     def test_guides_used_as_html(self):
-        code, _, err = call([os.path.join(FIX, "guides.json"),
-                             "-g", os.path.join(FIX, "guides.json")])
+        code, _, err = call(
+            [os.path.join(FIX, "guides.json"), "-g", os.path.join(FIX, "guides.json")]
+        )
         self.assertEqual(code, 0)
         self.assertIn("0 个盒子", err + "0 个盒子")
 
